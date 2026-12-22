@@ -1,0 +1,30 @@
+{
+  "info": {
+    "_postman_id": "a4b1e9b4-2c8c-4a11-a8e4-6f6a0c5b2026",
+    "name": "FlipPlay - Modul 6 Frontend Integration",
+    "description": "Pengujian register, login JWT, katalog, Creator Studio, upload, role, dan logout.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "mediaId", "value": "1" }
+  ],
+  "item": [
+    { "name": "Auth", "item": [
+      { "name": "Register user", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"demo-user@example.com\",\n  \"password\": \"Password123!\",\n  \"password_confirmation\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/register" } },
+      { "name": "Login creator", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "if (body.access_token) pm.collectionVariables.set('token', body.access_token);"] } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"Creator123!\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/login" } },
+      { "name": "Me", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/me" } },
+      { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/logout" } }
+    ]},
+    { "name": "Public catalogue", "item": [
+      { "name": "List media", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/media" } },
+      { "name": "Show media", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/media/{{mediaId}}" } }
+    ]},
+    { "name": "Creator Studio", "item": [
+      { "name": "List creator media", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/creator/studio/media" } },
+      { "name": "Create anime with cover", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [ { "key": "title", "value": "Demo Anime Modul 6", "type": "text" }, { "key": "type", "value": "anime", "type": "text" }, { "key": "release_year", "value": "2026", "type": "text" }, { "key": "anime_detail[episodes]", "value": "12", "type": "text" }, { "key": "image", "type": "file", "src": "" } ] }, "url": "{{baseUrl}}/creator/studio/media" } },
+      { "name": "Delete media", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/creator/studio/media/{{mediaId}}" } }
+    ]}
+  ]
+}

@@ -14,6 +14,8 @@ class MediaResource extends JsonResource
             'title' => $this->title,
             'type' => $this->type,
             'release_year' => $this->release_year,
+            'image_path' => $this->image_path,
+            'image_url' => $this->image_path ? url('storage/' . $this->image_path) : null,
 
             'anime_detail' => $this->whenLoaded('animeDetail'),
             'manga_detail' => $this->whenLoaded('mangaDetail'),

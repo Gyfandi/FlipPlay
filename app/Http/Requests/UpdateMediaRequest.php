@@ -24,6 +24,7 @@ class UpdateMediaRequest extends FormRequest
                 ),
             ],
             'type' => ['required', 'in:anime,manga,light_novel'],
+            'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'release_year' => [
                 'required',
                 'integer',

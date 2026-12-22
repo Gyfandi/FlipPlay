@@ -21,6 +21,7 @@ class StoreMediaRequest extends FormRequest
                 'unique:media,title',
             ],
             'type' => ['required', 'in:anime,manga,light_novel'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'release_year' => [
                 'required',
                 'integer',

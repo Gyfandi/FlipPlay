@@ -10,6 +10,7 @@ use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -43,12 +44,17 @@ class MediaController extends Controller
 public function store(StoreMediaRequest $request)
 {
     $validated = $request->validated();
+    if ($request->hasFile('image')) {
+        $validated['image_path'] = $request->file('image')->store('media', 'public');
+    }
+    unset($validated['image']);
 
     $media = DB::transaction(function () use ($validated) {
         $media = Media::create([
             'title' => $validated['title'],
             'type' => $validated['type'],
             'release_year' => $validated['release_year'],
+            'image_path' => $validated['image_path'] ?? null,
         ]);
 
         switch ($validated['type']) {
@@ -106,15 +112,26 @@ public function show(int $id)
 public function update(UpdateMediaRequest $request, int $id)
 {
     $validated = $request->validated();
+    $newImagePath = null;
+    $oldImagePath = Media::findOrFail($id)->image_path;
+    if ($request->hasFile('image')) {
+        $newImagePath = $request->file('image')->store('media', 'public');
+        $validated['image_path'] = $newImagePath;
+    }
+    unset($validated['image']);
 
     $media = DB::transaction(function () use ($validated, $id) {
         $media = Media::findOrFail($id);
 
-        $media->update([
+        $updateData = [
             'title' => $validated['title'],
             'type' => $validated['type'],
             'release_year' => $validated['release_year'],
-        ]);
+        ];
+        if (array_key_exists('image_path', $validated)) {
+            $updateData['image_path'] = $validated['image_path'];
+        }
+        $media->update($updateData);
 
         // Hapus detail yang tidak sesuai dengan jenis media baru.
         if ($validated['type'] !== 'anime') {
@@ -160,6 +177,10 @@ public function update(UpdateMediaRequest $request, int $id)
         ]);
     });
 
+    if ($newImagePath && $oldImagePath) {
+        Storage::disk('public')->delete($oldImagePath);
+    }
+
     return (new MediaResource($media))->additional([
         'success' => true,
         'message' => 'Media berhasil diperbarui.',
@@ -169,7 +190,9 @@ public function update(UpdateMediaRequest $request, int $id)
     public function destroy(int $id): JsonResponse
     {
         $media = Media::findOrFail($id);
-
+        if ($media->image_path) {
+            Storage::disk('public')->delete($media->image_path);
+        }
         $media->delete();
 
         return response()->json([

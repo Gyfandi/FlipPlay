@@ -12,6 +12,7 @@ class Media extends Model
         'title',
         'type',
         'release_year',
+        'image_path',
     ];
 
     public function animeDetail(): HasOne
